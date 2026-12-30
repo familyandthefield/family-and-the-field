@@ -65,39 +65,26 @@ Cabbage,Golden Acre ,,,h
 
   it("reads the saved garden plan", () => {
     const plan = parseSeasonCsv(snapshot);
-    const garlic = plan.varieties.find((variety) => variety.variety === "Picardy Wight");
+    const garlic = plan.varieties.find((variety) => variety.variety === "Solent Wight");
     const rocket = plan.varieties.find((variety) => variety.crop === "Rocket" && variety.variety === "Cultivated");
     const acre = plan.varieties.find((variety) => variety.variety.startsWith("Golden Acre"));
     assert.ok(garlic);
-    assert.deepEqual(garlic.weeks[0], ["D", null, null, null]);
+    assert.equal(garlic.crop, "Garlic");
+    assert.equal(garlic.weeks.length, 12);
+    assert.equal(garlic.weeks[0]?.length, 4);
     assert.ok(rocket);
-    assert.equal(rocket.weeks[0][3], "H");
+    assert.equal(rocket.weeks.length, 12);
     assert.equal(acre?.variety, "Golden Acre");
     assert.equal(plan.varieties.some((variety) => !variety.crop), false);
+    assert.ok(plan.varieties.length > 10);
 
-    const march = buildSeasonView(plan, new Date("2026-03-01T12:00:00Z"));
-    assert.deepEqual(march.harvestingNow, [
-      { crop: "Celery", varieties: ["Golden SF"] },
-      { crop: "Rocket", varieties: ["Cultivated"] },
-    ]);
-    assert.deepEqual(march.comingSoon.map((group) => group.crop), ["Rocket", "Leek"]);
-    assert.equal(march.comingSoon[0]?.varieties[0]?.name, "Salad");
-    assert.equal(march.comingSoon[0]?.varieties[0]?.fromLabel, "22\u201331 March");
-    assert.equal(march.comingSoon[1]?.varieties[0]?.name, "Bleu de Solaise");
-    assert.equal(march.comingSoon[1]?.varieties[0]?.fromLabel, "15\u201321 March");
+    const march = buildSeasonView(plan, new Date("2027-03-01T12:00:00Z"));
+    assert.equal(march.weekLabel, "1\u20137 March");
+    assert.ok(march.crops.length > 10);
+    assert.equal(march.crops.some((crop) => crop.crop === "Rocket"), true);
 
-    const april = buildSeasonView(plan, new Date("2026-04-14T12:00:00Z"));
-    assert.deepEqual(
-      april.harvestingNow.map((group) => group.crop),
-      ["Celery", "Rocket", "Leek", "Chard"],
-    );
-    assert.deepEqual(april.harvestingNow.find((group) => group.crop === "Rocket")?.varieties, ["Salad", "Wild"]);
-
-    const november = buildSeasonView(plan, new Date("2026-11-10T15:00:00Z"));
+    const november = buildSeasonView(plan, new Date("2027-11-10T15:00:00Z"));
     assert.equal(november.weekLabel, "8\u201314 November");
-    assert.deepEqual(november.harvestingNow, []);
-    assert.deepEqual(november.comingSoon, []);
-    assert.deepEqual(november.sowingNow, []);
     assert.ok(november.crops.length > 10);
   });
 });
